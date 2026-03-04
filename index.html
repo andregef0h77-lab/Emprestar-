@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15803d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Empréstimos">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>💰 Empréstimos</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,sans-serif;background:#f0fdf4;color:#1a1a1a;min-height:100vh}
+.hdr{background:linear-gradient(135deg,#14532d,#16a34a);color:white;padding:16px;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.hdr-row{display:flex;justify-content:space-between;align-items:flex-start}
+.hdr-nome{font-size:20px;font-weight:900;letter-spacing:.5px}
+.hdr-sub{font-size:11px;opacity:.8;margin-top:2px}
+.hdr-total{text-align:right}
+.hdr-val{font-size:32px;font-weight:900;line-height:1}
+.hdr-lbl{font-size:10px;opacity:.8;text-transform:uppercase}
+.pills{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pill{border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700}
+.pill-r{background:rgba(239,68,68,.35);color:#fca5a5}
+.pill-y{background:rgba(245,158,11,.35);color:#fde68a}
+.pill-g{background:rgba(255,255,255,.2);color:white}
+.tabs{display:flex;background:white;border-bottom:2px solid #dcfce7;position:sticky;top:94px;z-index:40}
+.tab{flex:1;padding:12px 4px;font-size:11px;font-weight:700;text-transform:uppercase;color:#9ca3af;cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab.on{color:#16a34a;border-bottom-color:#16a34a}
+.pg{display:none;padding:14px;max-width:640px;margin:0 auto;padding-bottom:30px}
+.pg.on{display:block}
+.card{background:white;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,.07)}
+.ctit{font-size:16px;font-weight:800;color:#15803d;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#9ca3af}
+.field input,.field select{border:1.5px solid #e5e7eb;border-radius:9px;padding:12px 13px;font-size:15px;font-family:inherit;color:#111;outline:none;width:100%;background:white}
+.field input:focus{border-color:#16a34a}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:8px 12px;font-size:12px;color:#92400e;margin-bottom:12px;display:none}
+.btn{border:none;border-radius:11px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%;font-family:inherit}
+.btn:active{opacity:.85}
+.btn-g{background:#16a34a;color:white}
+.btn-r{background:#ef4444;color:white}
+.btn-b{background:#3b82f6;color:white}
+.btn-gr{background:#e5e7eb;color:#374151}
+.btn-y{background:#f59e0b;color:white}
+.btn-sm{padding:9px 14px;font-size:12px;width:auto;border-radius:8px}
+.alerta{border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.al-r{background:#fef2f2;border:1.5px solid #ef4444;color:#991b1b}
+.al-y{background:#fffbeb;border:1.5px solid #f59e0b;color:#92400e}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.fi{padding:7px 13px;border-radius:20px;border:1.5px solid #d1d5db;background:white;font-size:12px;font-weight:700;color:#6b7280;cursor:pointer;font-family:inherit}
+.fi.on{background:#16a34a;border-color:#16a34a;color:white}
+.ec{background:white;border:1.5px solid #e5e7eb;border-radius:14px;margin-bottom:12px;overflow:hidden}
+.ec.at{border-color:#ef4444}
+.ec.hj{border-color:#f59e0b}
+.ec.qt{border-color:#16a34a;opacity:.75}
+.ec-head{padding:14px;cursor:pointer;display:flex;align-items:flex-start;gap:12px}
+.av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex-shrink:0}
+.ec-nome{font-size:16px;font-weight:700}
+.ec-meta{font-size:11px;color:#9ca3af;display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.ec-meta span{background:#f3f4f6;border-radius:6px;padding:2px 7px}
+.ec-saldo{font-size:18px;font-weight:800;margin-left:auto;white-space:nowrap;flex-shrink:0}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.b-at{background:#fef2f2;color:#ef4444}
+.b-hj{background:#fffbeb;color:#f59e0b}
+.b-ab{background:#eff6ff;color:#3b82f6}
+.b-qt{background:#f0fdf4;color:#16a34a}
+.prog-wrap{padding:0 14px 12px}
+.prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:#9ca3af;margin-bottom:4px}
+.prog-bg{background:#e5e7eb;border-radius:100px;height:8px}
+.prog-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .5s}
+.pags-wrap{padding:0 14px 12px;display:none}
+.pags-wrap.on{display:block}
+.pag-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6}
+.pag-item:last-child{border:none}
+.pag-dot{width:8px;height:8px;border-radius:50%;background:#16a34a;flex-shrink:0}
+.pag-val{font-weight:700;color:#16a34a;font-size:14px}
+.pag-info{font-size:11px;color:#9ca3af;margin-top:1px}
+.pag-del{background:none;border:none;color:#d1d5db;font-size:16px;cursor:pointer;padding:4px;margin-left:auto}
+.acoes{padding:0 14px 14px;display:flex;gap:8px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:white;border-radius:12px;padding:12px 6px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.stat-n{font-size:22px;font-weight:900;line-height:1;margin-bottom:2px}
+.stat-l{font-size:9px;text-transform:uppercase;color:#9ca3af;font-weight:700}
+.hcard{background:white;border:1.5px solid #bbf7d0;border-radius:12px;padding:14px;margin-bottom:10px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.overlay.on{display:flex}
+.modal{background:white;border-radius:20px 20px 0 0;padding:22px;width:100%;max-width:640px;border-top:3px solid #16a34a;max-height:90vh;overflow-y:auto}
+.modal-tit{font-size:18px;font-weight:800;color:#15803d;margin-bottom:16px}
+.resumo{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;line-height:1.9}
+.vazio{text-align:center;padding:50px 16px;color:#9ca3af}
+.vazio-icon{font-size:52px;margin-bottom:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);color:white;padding:12px 22px;border-radius:40px;font-weight:700;font-size:14px;z-index:999;transition:transform .3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-row">
+    <div>
+      <div class="hdr-nome">💰 EMPRÉSTIMOS</div>
+      <div class="hdr-sub">André Luiz · Reg. 10439</div>
+    </div>
+    <div class="hdr-total">
+      <div class="hdr-val" id="hTotal">R$ 0,00</div>
+      <div class="hdr-lbl">total a receber</div>
+    </div>
+  </div>
+  <div class="pills">
+    <span class="pill pill-r" id="pAt">0 atrasados</span>
+    <span class="pill pill-y" id="pHj">0 vencem hoje</span>
+    <span class="pill pill-g" id="pQt">0 quitados</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" id="t0" onclick="goTab(0)">💸 Deve</button>
+  <button class="tab" id="t1" onclick="goTab(1)">➕ Novo</button>
+  <button class="tab" id="t2" onclick="goTab(2)">✅ Quitados</button>
+  <button class="tab" id="t3" onclick="goTab(3)">⚙️ Mais</button>
+</div>
+
+<!-- LISTA -->
+<div class="pg on" id="p0">
+  <div id="divAlertas"></div>
+  <div class="filtros">
+    <button class="fi on" onclick="filtrar('todos',this)">Todos</button>
+    <button class="fi" onclick="filtrar('at',this)">🔴 Atrasados</button>
+    <button class="fi" onclick="filtrar('hj',this)">🟡 Hoje</button>
+    <button class="fi" onclick="filtrar('ab',this)">🔵 A vencer</button>
+  </div>
+  <div id="divLista"></div>
+</div>
+
+<!-- NOVO -->
+<div class="pg" id="p1">
+  <div class="card">
+    <div class="ctit">💸 Novo Empréstimo</div>
+    <div class="field">
+      <label>Nome de quem pegou</label>
+      <input type="text" id="fNome" placeholder="Ex: Evelin, Thiago, Sogra...">
+    </div>
+    <div class="field">
+      <label>Valor emprestado (R$)</label>
+      <input type="number" id="fValor" min="0.01" step="0.01" placeholder="0,00" oninput="calcHint()">
+    </div>
+    <div class="field">
+      <label>Juros ao mês % (0 = sem juros)</label>
+      <input type="number" id="fJuros" min="0" step="0.1" value="0" oninput="calcHint()">
+    </div>
+    <div class="hint" id="hintJuro"></div>
+    <div class="row2">
+      <div class="field" style="margin:0">
+        <label>Data do empréstimo</label>
+        <input type="date" id="fData">
+      </div>
+      <div class="field" style="margin:0">
+        <label>Pagar até</label>
+        <input type="date" id="fVenc">
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label>Observação (opcional)</label>
+      <input type="text" id="fObs" placeholder="Ex: cama 3x, conta de luz...">
+    </div>
+    <div style="height:6px"></div>
+    <button class="btn btn-g" onclick="registrar()">💸 REGISTRAR EMPRÉSTIMO</button>
+  </div>
+</div>
+
+<!-- QUITADOS -->
+<div class="pg" id="p2">
+  <div class="stat-grid" id="divStats"></div>
+  <div id="divHist"></div>
+</div>
+
+<!-- MAIS -->
+<div class="pg" id="p3">
+  <div class="card">
+    <div class="ctit">📄 Relatório PDF</div>
+    <div class="field">
+      <label>Incluir no relatório</label>
+      <select id="relTipo">
+        <option value="ativos">Somente em aberto</option>
+        <option value="todos">Todos</option>
+        <option value="quitados">Somente quitados</option>
+        <option value="atrasados">Somente atrasados</option>
+      </select>
+    </div>
+    <button class="btn btn-g" onclick="gerarPDF()">📄 GERAR PDF</button>
+  </div>
+  <div class="card">
+    <div class="ctit">💾 Backup</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-b" onclick="exportar()">⬇ BAIXAR BACKUP</button>
+      <button class="btn btn-gr" onclick="document.getElementById('impArq').click()">⬆ RESTAURAR BACKUP</button>
+      <input type="file" id="impArq" accept=".json" style="display:none" onchange="importar(event)">
+    </div>
+  </div>
+  <div class="card" style="border-color:#fecaca">
+    <div class="ctit" style="color:#ef4444">⚠️ Apagar tudo</div>
+    <button class="btn btn-r" onclick="apagarTudo()">🗑 APAGAR TODOS OS DADOS</button>
+  </div>
+</div>
+
+<!-- MODAL PAGAMENTO -->
+<div class="overlay" id="moPag">
+  <div class="modal">
+    <div class="modal-tit">💵 Registrar Pagamento</div>
+    <input type="hidden" id="pagId">
+    <div class="resumo" id="pagResumo"></div>
+    <div class="field">
+      <label>Valor recebido (R$)</label>
+      <input type="number" id="pagVal" min="0.01" step="0.01" placeholder="0,00">
+    </div>
+    <div class="row2">
+      <div class="field" style="margin:0">
+        <label>Data</label>
+        <input type="date" id="pagData">
+      </div>
+      <div class="field" style="margin:0">
+        <label>Forma</label>
+        <input type="text" id="pagObs" placeholder="Pix, dinheiro...">
+      </div>
+    </div>
+    <div id="pagBtnQuit" style="margin:10px 0"></div>
+    <div style="display:flex;gap:10px;margin-top:6px">
+      <button class="btn btn-g" style="flex:2" onclick="confirmarPag()">✅ CONFIRMAR</button>
+      <button class="btn btn-gr" style="flex:1" onclick="fecharModal('moPag')">Voltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="overlay" id="moEdit">
+  <div class="modal">
+    <div class="modal-tit">✏️ Editar</div>
+    <input type="hidden" id="edId">
+    <div class="field"><label>Nome</label><input type="text" id="edNome"></div>
+    <div class="row2">
+      <div class="field" style="margin:0"><label>Valor R$</label><input type="number" id="edValor" step="0.01"></div>
+      <div class="field" style="margin:0"><label>Juros % a.m.</label><input type="number" id="edJuros" step="0.1"></div>
+    </div>
+    <div class="row2" style="margin-top:10px">
+      <div class="field" style="margin:0"><label>Data empréstimo</label><input type="date" id="edData"></div>
+      <div class="field" style="margin:0"><label>Vencimento</label><input type="date" id="edVenc"></div>
+    </div>
+    <div class="field" style="margin-top:10px"><label>Observação</label><input type="text" id="edObs"></div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn btn-g" style="flex:2" onclick="salvarEdit()">💾 SALVAR</button>
+      <button class="btn btn-gr" style="flex:1" onclick="fecharModal('moEdit')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var FILTRO = 'todos';
+
+function carregar() {
+  try { return JSON.parse(localStorage.getItem('emps_v2') || '[]'); } catch(e) { return []; }
+}
+function gravar(lista) {
+  localStorage.setItem('emps_v2', JSON.stringify(lista));
+}
+
+function hoje() {
+  var d = new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+}
+function pad(n) { return n < 10 ? '0'+n : ''+n; }
+
+function fmtData(s) {
+  if(!s) return '—';
+  var p = s.split('-');
+  return p[2]+'/'+p[1]+'/'+p[0];
+}
+
+function fmtR(v) {
+  return 'R$ ' + parseFloat(v||0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function status(e) {
+  if(e.quitado) return 'qt';
+  if(!e.venc) return 'ab';
+  if(e.venc < hoje()) return 'at';
+  if(e.venc === hoje()) return 'hj';
+  return 'ab';
+}
+
+function diasAtraso(v) {
+  if(!v) return 0;
+  return Math.max(0, Math.floor((new Date(hoje()+'T00:00') - new Date(v+'T00:00')) / 86400000));
+}
+
+function calcJuros(val, jur, dt) {
+  if(!jur || jur <= 0 || !dt) return 0;
+  var ini = new Date(dt+'T00:00'), ag = new Date();
+  var m = Math.max(0, (ag.getFullYear()-ini.getFullYear())*12 + (ag.getMonth()-ini.getMonth()));
+  return parseFloat(val) * (Math.pow(1 + jur/100, m) - 1);
+}
+
+function totalDivida(e) {
+  return parseFloat(e.valor) + calcJuros(e.valor, e.juros, e.data);
+}
+
+function saldo(e) {
+  var pago = (e.pags||[]).reduce(function(s,p){ return s + parseFloat(p.valor); }, 0);
+  return Math.max(0, totalDivida(e) - pago);
+}
+
+function corAv(nome) {
+  var cores = ['#f97316','#8b5cf6','#3b82f6','#ec4899','#f59e0b','#06b6d4','#ef4444','#10b981'];
+  var h = 0;
+  for(var i=0; i<nome.length; i++) h = nome.charCodeAt(i) + ((h<<5)-h);
+  return cores[Math.abs(h) % cores.length];
+}
+
+function iniciais(nome) {
+  var p = nome.trim().split(' ');
+  return p.length >= 2 ? (p[0][0]+p[p.length-1][0]).toUpperCase() : nome.substring(0,2).toUpperCase();
+}
+
+function init() {
+  var d = new Date();
+  document.getElementById('fData').value = hoje();
+  document.getElementById('pagData').value = hoje();
+  var prox = new Date(d); prox.setDate(prox.getDate()+30);
+  document.getElementById('fVenc').value = prox.getFullYear()+'-'+pad(prox.getMonth()+1)+'-'+pad(prox.getDate());
+  renderTudo();
+}
+
+function goTab(i) {
+  for(var k=0;k<4;k++){
+    document.getElementById('p'+k).classList.remove('on');
+    document.getElementById('t'+k).classList.remove('on');
+  }
+  document.getElementById('p'+i).classList.add('on');
+  document.getElementById('t'+i).classList.add('on');
+  if(i===2) renderHist();
+}
+
+function filtrar(f, el) {
+  FILTRO = f;
+  document.querySelectorAll('.fi').forEach(function(b){ b.classList.remove('on'); });
+  if(el) el.classList.add('on');
+  renderLista();
+}
+
+function renderTudo() {
+  var todos = carregar();
+  var ativos = todos.filter(function(e){ return !e.quitado; });
+  var total = ativos.reduce(function(s,e){ return s+saldo(e); }, 0);
+  document.getElementById('hTotal').textContent = fmtR(total);
+  document.getElementById('pAt').textContent = ativos.filter(function(e){ return status(e)==='at'; }).length + ' atrasados';
+  document.getElementById('pHj').textContent = ativos.filter(function(e){ return status(e)==='hj'; }).length + ' vencem hoje';
+  document.getElementById('pQt').textContent = todos.filter(function(e){ return e.quitado; }).length + ' quitados';
+  var al = '';
+  ativos.filter(function(e){ return status(e)==='at'; }).forEach(function(e){
+    var d = diasAtraso(e.venc);
+    al += '<div class="alerta al-r">🚨 <b>'+e.nome+'</b> — '+d+' dia'+(d!==1?'s':'')+' de atraso! Deve '+fmtR(saldo(e))+'</div>';
+  });
+  ativos.filter(function(e){ return status(e)==='hj'; }).forEach(function(e){
+    al += '<div class="alerta al-y">⏰ <b>'+e.nome+'</b> — vence HOJE! '+fmtR(saldo(e))+'</div>';
+  });
+  document.getElementById('divAlertas').innerHTML = al;
+  renderLista();
+}
+
+function renderLista() {
+  var lista = carregar().filter(function(e){ return !e.quitado; });
+  if(FILTRO==='at') lista = lista.filter(function(e){ return status(e)==='at'; });
+  else if(FILTRO==='hj') lista = lista.filter(function(e){ return status(e)==='hj'; });
+  else if(FILTRO==='ab') lista = lista.filter(function(e){ return status(e)==='ab'; });
+  var ord = {at:0,hj:1,ab:2};
+  lista.sort(function(a,b){ return (ord[status(a)]||2)-(ord[status(b)]||2)||a.nome.localeCompare(b.nome); });
+  var el = document.getElementById('divLista');
+  if(!lista.length){
+    el.innerHTML = '<div class="vazio"><div class="vazio-icon">💸</div><p>Nenhum empréstimo ativo.<br>Toque em <b>➕ Novo</b>!</p></div>';
+    return;
+  }
+  el.innerHTML = lista.map(function(e){ return cardEmp(e); }).join('');
+}
+
+function cardEmp(e) {
+  var st = status(e);
+  var sd = saldo(e);
+  var tot = totalDivida(e);
+  var pago = tot - sd;
+  var pct = tot > 0 ? Math.min(pago/tot*100, 100) : 0;
+  var cor = corAv(e.nome);
+  var j = calcJuros(e.valor, e.juros, e.data);
+  var pags = e.pags || [];
+  var bCls = {at:'b-at',hj:'b-hj',ab:'b-ab',qt:'b-qt'}[st];
+  var bTxt = {at:'🔴 '+diasAtraso(e.venc)+'d atraso',hj:'🟡 Vence hoje',ab:'🔵 Em aberto',qt:'✅ Quitado'}[st];
+  var cCls = {at:'at',hj:'hj',qt:'qt'}[st]||'';
+  var sdCor = st==='at'?'#ef4444':st==='hj'?'#f59e0b':'#111';
+  var pagsHtml = '';
+  if(pags.length){
+    pagsHtml = pags.map(function(p,pi){
+      return '<div class="pag-item">'+
+        '<div class="pag-dot"></div>'+
+        '<div style="flex:1"><div class="pag-val">'+fmtR(p.valor)+'</div>'+
+        '<div class="pag-info">'+fmtData(p.data)+(p.obs?' — '+p.obs:'')+'</div></div>'+
+        '<button class="pag-del" onclick="delPag('+e.id+',\''+p.id+'\',event)">✕</button>'+
+        '</div>';
+    }).join('');
+  } else {
+    pagsHtml = '<p style="font-size:12px;color:#9ca3af;padding:6px 0">Nenhum pagamento ainda</p>';
+  }
+  return '<div class="ec '+cCls+'" id="ec-'+e.id+'">'+
+    '<div class="ec-head" onclick="togPags('+e.id+')">'+
+    '<div class="av" style="background:'+cor+'22;color:'+cor+'">'+iniciais(e.nome)+'</div>'+
+    '<div style="flex:1;min-width:0">'+
+    '<div class="ec-nome">'+e.nome+'</div>'+
+    '<div class="ec-meta">'+
+    '<span>💰 '+fmtR(e.valor)+'</span>'+
+    (e.juros>0?'<span>📈 '+e.juros+'% a.m.'+(j>0?' +'+fmtR(j):'')+'</span>':'')+
+    '<span>📅 '+fmtData(e.data)+'</span>'+
+    (e.venc?'<span>⏰ '+fmtData(e.venc)+'</span>':'')+
+    (e.obs?'<span>📝 '+e.obs+'</span>':'')+
+    '</div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">'+
+    '<span style="font-size:12px;color:#9ca3af">Pago: <b style="color:#16a34a">'+fmtR(pago)+'</b> de <b>'+fmtR(tot)+'</b></span>'+
+    '<b style="font-size:17px;color:'+sdCor+'">'+fmtR(sd)+'</b>'+
+    '</div></div>'+
+    '<span class="badge '+bCls+'">'+bTxt+'</span>'+
+    '</div>'+
+    '<div class="prog-wrap">'+
+    '<div class="prog-lbl"><span style="color:#16a34a;font-weight:700">'+pct.toFixed(0)+'% pago</span><span>Deve '+fmtR(sd)+'</span></div>'+
+    '<div class="prog-bg"><div class="prog-fill" style="width:'+pct+'%"></div></div>'+
+    '</div>'+
+    '<div class="pags-wrap" id="pw-'+e.id+'">'+pagsHtml+'</div>'+
+    '<div class="acoes">'+
+    '<button class="btn btn-g btn-sm" style="flex:2" onclick="abrirPag('+e.id+',event)">💵 Pagar</button>'+
+    '<button class="btn btn-gr btn-sm" onclick="abrirEdit('+e.id+',event)">✏️</button>'+
+    '<button class="btn btn-gr btn-sm" style="color:#ef4444" onclick="deletar('+e.id+',event)">🗑</button>'+
+    '</div>'+
+    '</div>';
+}
+
+function togPags(id) {
+  var el = document.getElementById('pw-'+id);
+  if(el) el.classList.toggle('on');
+}
+
+function calcHint() {
+  var v = parseFloat(document.getElementById('fValor').value)||0;
+  var j = parseFloat(document.getElementById('fJuros').value)||0;
+  var box = document.getElementById('hintJuro');
+  if(j>0 && v>0){
+    box.style.display = 'block';
+    box.textContent = '💡 Juros: +'+fmtR(v*j/100)+' no 1º mês, +'+fmtR(v*j/100*3)+' em 3 meses';
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function registrar() {
+  var nome = document.getElementById('fNome').value.trim();
+  var valor = parseFloat(document.getElementById('fValor').value);
+  var juros = parseFloat(document.getElementById('fJuros').value)||0;
+  var data = document.getElementById('fData').value;
+  var venc = document.getElementById('fVenc').value;
+  var obs = document.getElementById('fObs').value.trim();
+  if(!nome){ toast('⚠ Informe o nome!','#ef4444'); return; }
+  if(!valor||valor<=0){ toast('⚠ Informe o valor!','#ef4444'); return; }
+  if(!data){ toast('⚠ Informe a data!','#ef4444'); return; }
+  var lista = carregar();
+  lista.push({id:Date.now(), nome:nome, valor:valor, juros:juros, data:data, venc:venc, obs:obs, pags:[], quitado:false});
+  gravar(lista);
+  document.getElementById('fNome').value='';
+  document.getElementById('fValor').value='';
+  document.getElementById('fJuros').value='0';
+  document.getElementById('fObs').value='';
+  document.getElementById('hintJuro').style.display='none';
+  renderTudo();
+  toast('💸 '+nome+' — '+fmtR(valor)+' registrado!','#16a34a');
+  goTab(0);
+}
+
+function abrirPag(id, ev) {
+  if(ev) ev.stopPropagation();
+  var e = carregar().find(function(x){ return x.id===id; });
+  if(!e) return;
+  var sd = saldo(e), tot = totalDivida(e), pago = tot-sd;
+  var j = calcJuros(e.valor, e.juros, e.data);
+  document.getElementById('pagId').value = id;
+  document.getElementById('pagVal').value = '';
+  document.getElementById('pagData').value = hoje();
+  document.getElementById('pagObs').value = '';
+  document.getElementById('pagResumo').innerHTML =
+    '<b style="font-size:16px">'+e.nome+'</b><br>'+
+    '💰 Emprestado: <b>'+fmtR(e.valor)+'</b><br>'+
+    (j>0?'📈 Juros até hoje: <b style="color:#f59e0b">'+fmtR(j)+'</b><br>':'')+
+    '✅ Já recebido: <b style="color:#16a34a">'+fmtR(pago)+'</b><br>'+
+    '<span style="font-size:15px;display:block;margin-top:4px">🔴 Ainda deve: <b style="color:#ef4444;font-size:18px">'+fmtR(sd)+'</b></span>';
+  document.getElementById('pagBtnQuit').innerHTML =
+    '<button class="btn btn-y btn-sm" onclick="document.getElementById(\'pagVal\').value=\''+sd.toFixed(2)+'\'">Quitar total: '+fmtR(sd)+'</button>';
+  document.getElementById('moPag').classList.add('on');
+}
+
+function confirmarPag() {
+  var id = parseInt(document.getElementById('pagId').value);
+  var valor = parseFloat(document.getElementById('pagVal').value);
+  var data = document.getElementById('pagData').value;
+  var obs = document.getElementById('pagObs').value.trim();
+  if(!valor||valor<=0){ toast('⚠ Informe o valor!','#ef4444'); return; }
+  var lista = carregar();
+  var e = lista.find(function(x){ return x.id===id; });
+  if(!e) return;
+  e.pags.push({id:Date.now().toString(), valor:valor, data:data, obs:obs});
+  if(saldo(e) <= 0.01) e.quitado = true;
+  gravar(lista);
+  fecharModal('moPag');
+  renderTudo();
+  if(e.quitado) toast('🎉 '+e.nome+' quitou tudo!','#16a34a');
+  else toast('✅ '+fmtR(valor)+' recebido!','#16a34a');
+}
+
+function delPag(empId, pgId, ev) {
+  if(ev) ev.stopPropagation();
+  if(!confirm('Remover este pagamento?')) return;
+  var lista = carregar();
+  var e = lista.find(function(x){ return x.id===empId; });
+  if(!e) return;
+  e.pags = e.pags.filter(function(p){ return p.id!==pgId; });
+  e.quitado = saldo(e) <= 0.01;
+  gravar(lista);
+  renderTudo();
+  toast('Pagamento removido','#ef4444');
+}
+
+function abrirEdit(id, ev) {
+  if(ev) ev.stopPropagation();
+  var e = carregar().find(function(x){ return x.id===id; });
+  if(!e) return;
+  document.getElementById('edId').value = id;
+  document.getElementById('edNome').value = e.nome;
+  document.getElementById('edValor').value = e.valor;
+  document.getElementById('edJuros').value = e.juros||0;
+  document.getElementById('edData').value = e.data;
+  document.getElementById('edVenc').value = e.venc||'';
+  document.getElementById('edObs').value = e.obs||'';
+  document.getElementById('moEdit').classList.add('on');
+}
+
+function salvarEdit() {
+  var id = parseInt(document.getElementById('edId').value);
+  var lista = carregar();
+  var e = lista.find(function(x){ return x.id===id; });
+  if(!e) return;
+  e.nome = document.getElementById('edNome').value.trim();
+  e.valor = parseFloat(document.getElementById('edValor').value)||0;
+  e.juros = parseFloat(document.getElementById('edJuros').value)||0;
+  e.data = document.getElementById('edData').value;
+  e.venc = document.getElementById('edVenc').value;
+  e.obs = document.getElementById('edObs').value.trim();
+  e.quitado = saldo(e) <= 0.01;
+  gravar(lista);
+  fecharModal('moEdit');
+  renderTudo();
+  toast('✅ Atualizado!','#16a34a');
+}
+
+function deletar(id, ev) {
+  if(ev) ev.stopPropagation();
+  if(!confirm('Apagar este empréstimo?')) return;
+  gravar(carregar().filter(function(x){ return x.id!==id; }));
+  renderTudo();
+  toast('Apagado','#ef4444');
+}
+
+function renderHist() {
+  var qt = carregar().filter(function(e){ return e.quitado; });
+  qt.sort(function(a,b){ return b.id-a.id; });
+  var totRec = qt.reduce(function(s,e){ return s+(e.pags||[]).reduce(function(ps,p){ return ps+parseFloat(p.valor); },0); }, 0);
+  var totJ = qt.reduce(function(s,e){
+    var pg = (e.pags||[]).reduce(function(ps,p){ return ps+parseFloat(p.valor); },0);
+    return s + Math.max(0, pg - parseFloat(e.valor));
+  }, 0);
+  document.getElementById('divStats').innerHTML =
+    '<div class="stat"><div class="stat-n" style="color:#16a34a">'+qt.length+'</div><div class="stat-l">Quitados</div></div>'+
+    '<div class="stat"><div class="stat-n" style="color:#16a34a;font-size:16px">'+fmtR(totRec)+'</div><div class="stat-l">Recebido</div></div>'+
+    '<div class="stat"><div class="stat-n" style="color:#f59e0b;font-size:16px">'+fmtR(totJ)+'</div><div class="stat-l">Juros</div></div>';
+  var el = document.getElementById('divHist');
+  if(!qt.length){ el.innerHTML='<div class="vazio"><div class="vazio-icon">🎉</div><p>Nenhum quitado ainda</p></div>'; return; }
+  el.innerHTML = qt.map(function(e){
+    var pg = (e.pags||[]).reduce(function(s,p){ return s+parseFloat(p.valor); },0);
+    var cor = corAv(e.nome);
+    return '<div class="hcard">'+
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">'+
+      '<div class="av" style="background:'+cor+'22;color:'+cor+';width:40px;height:40px;flex-shrink:0">'+iniciais(e.nome)+'</div>'+
+      '<div style="flex:1"><b style="font-size:15px">'+e.nome+'</b>'+
+      '<div style="font-size:12px;color:#9ca3af">'+fmtData(e.data)+(e.venc?' · Vencia '+fmtData(e.venc):'')+(e.obs?' · '+e.obs:'')+'</div></div>'+
+      '<div style="text-align:right"><b style="font-size:16px;color:#16a34a">'+fmtR(pg)+'</b>'+
+      '<div style="font-size:10px;color:#9ca3af">recebido</div></div></div>'+
+      '<div style="font-size:12px;color:#9ca3af">Original: '+fmtR(e.valor)+(e.juros>0?' · '+e.juros+'% a.m.':'')+'</div>'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">'+
+      '<button class="btn btn-gr btn-sm" onclick="reabrir('+e.id+')">↩ Reabrir</button>'+
+      '<button class="btn btn-gr btn-sm" style="color:#ef4444" onclick="deletar('+e.id+',event)">🗑</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+function reabrir(id) {
+  if(!confirm('Reabrir este empréstimo?')) return;
+  var lista = carregar();
+  var e = lista.find(function(x){ return x.id===id; });
+  if(!e) return;
+  e.quitado = false;
+  gravar(lista);
+  renderTudo();
+  toast('Empréstimo reaberto','#f59e0b');
+}
+
+function gerarPDF() {
+  var tipo = document.getElementById('relTipo').value;
+  var lista = carregar();
+  if(tipo==='ativos') lista=lista.filter(function(e){ return !e.quitado; });
+  else if(tipo==='quitados') lista=lista.filter(function(e){ return e.quitado; });
+  else if(tipo==='atrasados') lista=lista.filter(function(e){ return !e.quitado&&status(e)==='at'; });
+  if(!lista.length){ toast('Nenhum registro!','#f59e0b'); return; }
+  lista.sort(function(a,b){ return a.nome.localeCompare(b.nome); });
+  var totSd = lista.filter(function(e){ return !e.quitado; }).reduce(function(s,e){ return s+saldo(e); },0);
+  var d = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Emprestimos</title>';
+  d += '<style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px;color:#111}';
+  d += 'h1{color:#14532d;border-bottom:3px solid #16a34a;padding-bottom:8px;margin-bottom:14px;font-size:20px}';
+  d += '.rb{display:inline-block;background:#f0fdf4;border-left:3px solid #16a34a;padding:8px 12px;border-radius:6px;margin:4px;text-align:center;min-width:80px}';
+  d += '.ec{border:1px solid #e5e7eb;border-radius:8px;margin-bottom:12px;padding:12px;page-break-inside:avoid}';
+  d += '.C{color:#15803d;font-weight:800}.NC{color:#dc2626;font-weight:800}';
+  d += '.pgf{height:8px;background:#16a34a;border-radius:8px}';
+  d += '.pgb{height:8px;background:#e5e7eb;border-radius:8px;margin:4px 0}';
+  d += '.as{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px;padding-top:14px;border-top:2px solid #e5e7eb}';
+  d += '.asl{border-bottom:2px solid #1e293b;margin:28px 0 6px}.asn{font-size:10px;font-weight:700;text-transform:uppercase;color:#64748b;text-align:center}';
+  d += '.foot{margin-top:20px;text-align:center;font-size:9px;color:#9ca3af;border-top:1px solid #eee;padding-top:8px}';
+  d += '@media print{@page{margin:15mm}}</style></head><body>';
+  d += '<h1>💰 Controle de Empréstimos — André Luiz</h1>';
+  d += '<p style="color:#666;margin-bottom:12px">Matrícula: 10439 · Gerado em '+new Date().toLocaleString('pt-BR')+'</p>';
+  d += '<div style="margin-bottom:14px">';
+  d += '<div class="rb"><b style="font-size:18px">'+lista.length+'</b><br><small>Total</small></div>';
+  d += '<div class="rb"><b style="font-size:18px;color:#ef4444">'+lista.filter(function(e){ return !e.quitado&&status(e)==='at'; }).length+'</b><br><small>Atrasados</small></div>';
+  d += '<div class="rb"><b style="font-size:18px;color:#16a34a">'+lista.filter(function(e){ return e.quitado; }).length+'</b><br><small>Quitados</small></div>';
+  d += '<div class="rb"><b style="font-size:16px">'+fmtR(totSd)+'</b><br><small>A Receber</small></div>';
+  d += '</div>';
+  lista.forEach(function(e){
+    var st=status(e), sd=saldo(e), tot=totalDivida(e), pg=tot-sd;
+    var pct=tot>0?Math.min(pg/tot*100,100):0;
+    var stTx={at:'ATRASADO '+diasAtraso(e.venc)+'d',hj:'VENCE HOJE',ab:'EM ABERTO',qt:'QUITADO'}[st];
+    var stCor=st==='at'?'#ef4444':st==='qt'?'#16a34a':st==='hj'?'#f59e0b':'#3b82f6';
+    d += '<div class="ec"><div style="display:flex;justify-content:space-between;margin-bottom:6px">';
+    d += '<div><b style="font-size:15px">'+e.nome+'</b><br>';
+    d += '<span style="font-size:11px;color:#666">💰 '+fmtR(e.valor)+(e.juros>0?' · '+e.juros+'% a.m.':'')+' · '+fmtData(e.data)+(e.venc?' · Vence '+fmtData(e.venc):'')+(e.obs?' · '+e.obs:'')+'</span></div>';
+    d += '<div style="text-align:right"><b style="font-size:17px">'+fmtR(sd)+'</b><br><span style="color:'+stCor+';font-weight:700;font-size:11px">'+stTx+'</span></div></div>';
+    d += '<div style="font-size:11px;margin-bottom:4px">Pago: <b>'+fmtR(pg)+'</b> / Total: <b>'+fmtR(tot)+'</b> ('+pct.toFixed(0)+'%)</div>';
+    d += '<div class="pgb"><div class="pgf" style="width:'+pct+'%"></div></div>';
+    if((e.pags||[]).length){
+      d += '<div style="margin-top:6px;font-size:11px">';
+      e.pags.forEach(function(p){ d += '<div>'+fmtData(p.data)+' — '+fmtR(p.valor)+(p.obs?' ('+p.obs+')':'')+'</div>'; });
+      d += '</div>';
+    }
+    d += '</div>';
+  });
+  d += '<div class="foot">André Luiz · Reg. 10439 · Controle de Empréstimos · '+new Date().toLocaleDateString('pt-BR')+'</div>';
+  d += '<script>window.onload=function(){window.print();}<\/script></body></html>';
+  var blob = new Blob([d],{type:'text/html;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var w = null;
+  try{ w=window.open('','_blank'); }catch(err){ w=null; }
+  if(w && !w.closed){ w.document.write(d); w.document.close(); }
+  else{ var a=document.createElement('a'); a.href=url; a.target='_blank'; a.click(); }
+  setTimeout(function(){ URL.revokeObjectURL(url); },10000);
+  toast('📄 PDF gerado!','#16a34a');
+}
+
+function exportar() {
+  var blob = new Blob([JSON.stringify({emprestimos:carregar(),em:new Date().toISOString()})],{type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href=url; a.download='emprestimos-'+hoje().replace(/-/g,'')+'.json'; a.click();
+  URL.revokeObjectURL(url);
+  toast('✅ Backup salvo!','#16a34a');
+}
+
+function importar(ev) {
+  var file = ev.target.files[0]; if(!file) return;
+  var r = new FileReader();
+  r.onload = function(e) {
+    try{
+      var d = JSON.parse(e.target.result);
+      if(!d.emprestimos){ toast('Arquivo inválido!','#ef4444'); return; }
+      if(!confirm('Restaurar '+d.emprestimos.length+' registros? Os dados atuais serão apagados.')) return;
+      gravar(d.emprestimos);
+      renderTudo();
+      toast('✅ '+d.emprestimos.length+' registros restaurados!','#16a34a');
+    }catch(err){ toast('Erro ao importar!','#ef4444'); }
+  };
+  r.readAsText(file);
+  ev.target.value='';
+}
+
+function apagarTudo() {
+  if(!confirm('Apagar TODOS os empréstimos?')) return;
+  if(!confirm('Confirmar? Isso não pode ser desfeito!')) return;
+  gravar([]);
+  renderTudo();
+  toast('Apagado','#ef4444');
+}
+
+function fecharModal(id){ document.getElementById(id).classList.remove('on'); }
+
+function toast(msg,cor){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.style.background=cor||'#16a34a';
+  t.classList.add('on');
+  clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on');},3000);
+}
+
+init();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
+</body>
+</html>
